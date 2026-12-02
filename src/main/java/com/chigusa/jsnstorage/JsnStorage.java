@@ -89,6 +89,7 @@ public final class JsnStorage {
             }));
             if (t.next() != null) KITS.put(t, ITEMS.register(t.id + "_to_" + t.next().id + "_kit", () -> new KitItem(new Item.Properties(), t)));
         }
+        UPGRADE_BASE = ITEMS.register("upgrade_base", () -> new Item(new Item.Properties()));
         for (UpgradeType u : UpgradeType.values()) {
             if (u.ranked) for (int r = 0; r < 3; r++) {
                 int rr = r;
@@ -97,6 +98,9 @@ public final class JsnStorage {
             else UPGRADES.add(ITEMS.register(u.id + "_upgrade", () -> new UpgradeItem(new Item.Properties().stacksTo(1), u, 0)));
         }
     }
+
+    /** アップグレードの土台（銅のアップグレードと「いらない物を消す」の材料） */
+    public static Supplier<Item> UPGRADE_BASE;
 
     public static final Supplier<BlockEntityType<StorageBlockEntity>> STORAGE_BE = BLOCK_ENTITIES.register("storage", () -> {
         List<Block> all = new ArrayList<>();
@@ -115,6 +119,7 @@ public final class JsnStorage {
                 for (Tier t : Tier.values()) out.accept(SHULKERS.get(t).get());
                 for (Tier t : Tier.values()) out.accept(BACKPACKS.get(t).get());
                 KITS.values().forEach(k -> out.accept(k.get()));
+                out.accept(UPGRADE_BASE.get());
                 UPGRADES.forEach(u -> out.accept(u.get()));
             }).build());
 
