@@ -24,5 +24,28 @@ public final class Upgrades {
         return Math.max(1, sum);
     }
 
+    /** アップグレードの枠 skip をはずしたときの倍率 */
+    public static int stackMultiplierWithout(StorageInv inv, int skip) {
+        int sum = 0;
+        for (int i = 0; i < inv.upgrades.getSlots(); i++) {
+            if (i == skip) continue;
+            ItemStack s = inv.upgrades.getStackInSlot(i);
+            if (s.getItem() instanceof UpgradeItem u && u.type == UpgradeType.STACK) sum += UpgradeType.stackFactor(u.rank);
+        }
+        return Math.max(1, sum);
+    }
+
+    /** 容量アップをはずしても、中身があふれないか（あふれるならはずせない） */
+    public static boolean canRemoveStack(StorageInv inv, int slot) {
+        ItemStack up = inv.upgrades.getStackInSlot(slot);
+        if (!(up.getItem() instanceof UpgradeItem u) || u.type != UpgradeType.STACK) return true;
+        int mult = stackMultiplierWithout(inv, slot);
+        for (int i = 0; i < inv.getSlots(); i++) {
+            ItemStack s = inv.getStackInSlot(i);
+            if (!s.isEmpty() && s.getCount() > Math.min(64 * mult, s.getMaxStackSize() * mult)) return false;
+        }
+        return true;
+    }
+
     private Upgrades() {}
 }

@@ -67,7 +67,13 @@ public class StorageMenu extends AbstractContainerMenu {
         for (int i = 0; i < tier.slots; i++)
             addSlot(new StorageSlot(inv, i, storageX + (i % cols) * 18, storageY + (i / cols) * 18));
         for (int j = 0; j < tier.upgrades; j++)
-            addSlot(new SlotItemHandler(inv.upgrades, j, 8, storageY + j * 22));
+            addSlot(new SlotItemHandler(inv.upgrades, j, 8, storageY + j * 22) {
+                // 容量アップは、はずすと中身があふれるときははずせない（あふれた分が消えたり、圧縮し放題になったりするため）
+                @Override
+                public boolean mayPickup(Player p) {
+                    return super.mayPickup(p) && com.chigusa.jsnstorage.upgrade.Upgrades.canRemoveStack(inv, getSlotIndex());
+                }
+            });
         invX = storageX + (cols * 18 - 162) / 2;
         invY = storageY + rows * 18 + 14;
         for (int r = 0; r < 3; r++)

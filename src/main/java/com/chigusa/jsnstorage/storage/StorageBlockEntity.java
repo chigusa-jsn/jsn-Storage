@@ -35,7 +35,7 @@ public class StorageBlockEntity extends BlockEntity {
         return StorageData.get(sl.getServer()).inv(id, block().tier, block().kind);
     }
 
-    /** チェスト・シュルカーの「自動で拾う」：近くに落ちている登録した物を吸いこむ（だれかが落とした物は拾わない） */
+    /** チェスト・シュルカーの「自動で拾う」：近くに落ちている登録した物を吸いこむ（置いてある箱なので、ホッパーと同じく人が投げた物も拾う） */
     public static void serverTick(net.minecraft.world.level.Level level, BlockPos pos, BlockState state, StorageBlockEntity be) {
         if (level.getGameTime() % 20 != (pos.asLong() & 15)) return;
         StorageInv inv = be.inv();
@@ -46,7 +46,7 @@ public class StorageBlockEntity extends BlockEntity {
         int rank = ((com.chigusa.jsnstorage.upgrade.UpgradeItem) up.getItem()).rank;
         double r = new double[]{3, 6, 10}[rank];
         for (var it : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(pos).inflate(r))) {
-            if (!it.isAlive() || it.hasPickUpDelay() || it.getOwner() instanceof net.minecraft.world.entity.player.Player) continue;
+            if (!it.isAlive() || it.hasPickUpDelay()) continue;
             var s = it.getItem();
             if (!com.chigusa.jsnstorage.upgrade.UpgradeData.matches(up, s)) continue;
             var rest = net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(inv, s.copy(), false);

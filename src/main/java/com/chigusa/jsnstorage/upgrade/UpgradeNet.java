@@ -93,9 +93,8 @@ public final class UpgradeNet {
         double cap = u.type.capacity(u.rank), st = UpgradeData.stored(up);
         long have = points(p);
         if (in) {
-            // 1レベル分：いまのレベルの端数、端数がなければ1つ下のレベルまで
-            long amount = levels < 0 ? have
-                    : have - (p.experienceProgress > 0 ? total(p.experienceLevel) : total(Math.max(0, p.experienceLevel - 1)));
+            // 1レベル分：レベルが1つ下がるまで（端数もいっしょに）。レベル0なら残り全部
+            long amount = levels < 0 ? have : have - total(Math.max(0, p.experienceLevel - 1));
             amount = (long) Math.min(amount, cap - st);
             if (amount <= 0) return;
             p.giveExperiencePoints((int) -amount);

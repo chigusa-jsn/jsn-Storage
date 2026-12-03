@@ -50,7 +50,7 @@ public enum UpgradeType {
     public String desc(int rank) {
         return switch (this) {
             case STACK -> "1マスに入る数が " + stackFactor(rank) + "倍 になる（いくつも付けると足し算で増える）";
-            case PICKUP -> "登録したアイテムだけ、半径" + pickupRadius(rank) + "マスから拾う。ほかの人が落とした物は拾わない";
+            case PICKUP -> "登録したアイテムだけ、半径" + pickupRadius(rank) + "マスから拾う。カバンはほかの人が落とした物は拾わない";
             case FEEDING -> "おなかがすいたら、登録した食べ物を食べる" + (rank >= 2 ? "（むだなく選ぶ・HPが減ったら回復の食べ物も）" : rank == 1 ? "（むだなく選ぶ）" : "");
             case REFILL -> "手のブロックがなくなったら補充" + (rank >= 2 ? "（矢も・こわれそうな道具も交換）" : rank == 1 ? "（矢も）" : "");
             default -> desc;
