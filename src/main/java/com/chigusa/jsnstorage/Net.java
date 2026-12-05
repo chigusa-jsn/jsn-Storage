@@ -30,7 +30,7 @@ public final class Net {
     static void register(RegisterPayloadHandlersEvent e) {
         PayloadRegistrar r = e.registrar("1");
         r.playToServer(Sort.TYPE, Sort.STREAM_CODEC, (p, c) -> c.enqueueWork(() -> {
-            if (c.player().containerMenu instanceof StorageMenu m) m.sort(p.mode());
+            if (c.player().containerMenu instanceof StorageMenu m) m.sort(p.mode(), c.player());
         }));
         r.playToServer(OpenBackpack.TYPE, OpenBackpack.STREAM_CODEC, (p, c) -> c.enqueueWork(() -> {
             if (!(c.player() instanceof ServerPlayer sp)) return;

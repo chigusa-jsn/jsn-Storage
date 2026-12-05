@@ -194,7 +194,7 @@ public class StorageMenu extends AbstractContainerMenu {
     }
 
     /** 並べ替え：同じ物をまとめて、種類の順に */
-    public void sort(int mode) {
+    public void sort(int mode, Player player) {
         List<ItemStack> all = new ArrayList<>();
         for (int i = 0; i < inv.getSlots(); i++) {
             ItemStack s = inv.getStackInSlot(i);
@@ -222,6 +222,11 @@ public class StorageMenu extends AbstractContainerMenu {
             while (!a.isEmpty() && slot < inv.getSlots()) {
                 int lim = Math.min(inv.getSlotLimit(slot), a.getMaxStackSize() * inv.stackMultiplier);
                 inv.setStackInSlot(slot++, a.split(lim));
+            }
+            // 入りきらなかった分（容量アップをはずした後など）は消さずに持ち物へ。いっぱいなら足元に落とす
+            if (!a.isEmpty()) {
+                player.getInventory().placeItemBackInInventory(a);
+                player.displayClientMessage(net.minecraft.network.chat.Component.literal("§e入りきらない分は持ち物に戻したよ"), true);
             }
         }
         broadcastChanges();
