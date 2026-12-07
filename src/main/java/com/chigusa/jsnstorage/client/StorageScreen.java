@@ -188,7 +188,7 @@ public class StorageScreen extends AbstractContainerScreen<StorageMenu> {
         if (tip != null) g.renderTooltip(font, tip, mx, my);
     }
 
-    private boolean inPanel(double mx, double my) {
+    public boolean inPanel(double mx, double my) {
         if (panel < 0 || !(panelStack().getItem() instanceof UpgradeItem u)) return false;
         return mx >= px() && mx < px() + PW && my >= py() && my < py() + panelHeight(u);
     }
