@@ -11,8 +11,8 @@ public enum UpgradeType {
     REFILL("refill", "補充", true, false, false, true, "手のブロックがなくなったら補充（金：矢も・ダイヤ：こわれそうな道具を交換）"),
     COMPACT("compact", "圧縮", true, true, true, true, "登録した物がたまると、ブロックにまとめる（鉄インゴット9こ→鉄ブロック、など）。もどせる組み合わせだけ"),
     XP("xp", "経験値貯蔵", true, true, true, true, "経験値を預けたり引き出したりできる"),
-    MANA("mana", "マナ貯蔵", true, true, true, true, "マナをためておける（jsn-Craft）。リュックなら満タンのときにため、減ったら自動で補充"),
-    STAMINA("stamina", "スタミナ貯蔵", true, true, true, true, "スタミナをためておける（jsn-Craft）。リュックなら満タンのときにため、減ったら自動で補充");
+    MANA("mana", "マナ貯蔵", true, true, true, true, "マナをためておける（jsn-Craft）。リュックなら満タンのときにため、スキルでマナが足りないときにここから使う"),
+    STAMINA("stamina", "スタミナ貯蔵", true, true, true, true, "スタミナをためておける（jsn-Craft）。リュックなら満タンのときにため、足りないときにここから使う");
 
     public final String id, name, desc;
     public final boolean ranked;

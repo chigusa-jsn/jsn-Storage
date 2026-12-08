@@ -210,16 +210,36 @@ public final class UpgradeTicker {
         double cap = u.type.capacity(u.rank), stored = UpgradeData.stored(up);
         double rate = new double[]{2, 4, 8}[u.rank] * (mana ? 1 : 1.5);
         if (cur[0] >= cur[1] - 0.5F && stored < cap) {
-            // 満タン：あふれる分をためる
+            // 満タン：あふれる分をためる（使うのは、足りなくなったときだけ → draw）
             UpgradeData.setStored(up, Math.min(cap, stored + rate));
-        } else if (cur[0] < cur[1] * 0.25F && stored > 0) {
-            // 少なくなった：ためた分から補充
-            double give = Math.min(stored, Math.min(rate * 5, cur[1] * 0.5F - cur[0]));
-            if (give > 0) {
-                CraftCompat.set(p, mana, (float) (cur[0] + give));
-                UpgradeData.setStored(up, stored - give);
-            }
         }
+    }
+
+    /**
+     * jsn-Craft から呼ばれる：スキルなどで mana / stamina が need だけ足りないとき、リュックにためた分から出す。
+     * 出せた量を返す（足りなければ出さずに 0）。
+     */
+    public static double draw(ServerPlayer p, boolean mana, double need) {
+        if (need <= 0) return 0;
+        List<StorageInv> bags = backpacks(p);
+        double have = 0;
+        List<ItemStack> ups = new ArrayList<>();
+        for (StorageInv inv : bags) {
+            ItemStack up = Upgrades.find(inv, mana ? UpgradeType.MANA : UpgradeType.STAMINA);
+            if (up.isEmpty()) continue;
+            ups.add(up);
+            have += UpgradeData.stored(up);
+        }
+        if (have < need) return 0;
+        double left = need;
+        for (int i = 0; i < ups.size() && left > 0; i++) {
+            ItemStack up = ups.get(i);
+            double s = UpgradeData.stored(up), take = Math.min(s, left);
+            UpgradeData.setStored(up, s - take);
+            left -= take;
+        }
+        for (StorageInv inv : bags) inv.markDirty();
+        return need;
     }
 
     private UpgradeTicker() {}
