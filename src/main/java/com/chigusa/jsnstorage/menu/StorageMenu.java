@@ -158,6 +158,20 @@ public class StorageMenu extends AbstractContainerMenu {
     public void clicked(int slot, int button, ClickType type, Player p) {
         // 数字キーで、開いているリュックを動かさない
         if (type == ClickType.SWAP && button == lockedSlot) return;
+        // 数字キー・Fキーの入れ替えは、マイクラ標準だと 64 こを超えた山をそのまま持ち物へ移してしまう
+        // （持ち物に 99 こを超える山ができると、プレイヤーや墓のデータが保存できなくなる）ので、ふつうの1スタック分だけ移す
+        if (type == ClickType.SWAP && slot >= 0 && slot < storageEnd()) {
+            Slot from = slots.get(slot);
+            ItemStack it = from.getItem();
+            if (it.getCount() > it.getMaxStackSize()) {
+                if (p.getInventory().getItem(button).isEmpty()) {
+                    p.getInventory().setItem(button, it.split(it.getMaxStackSize()));
+                    from.setChanged();
+                    broadcastChanges();
+                }
+                return;
+            }
+        }
         super.clicked(slot, button, type, p);
     }
 
