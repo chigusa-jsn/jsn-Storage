@@ -71,7 +71,11 @@ public class StorageMenu extends AbstractContainerMenu {
                 // 容量アップは、はずすと中身があふれるときははずせない（あふれた分が消えたり、圧縮し放題になったりするため）
                 @Override
                 public boolean mayPickup(Player p) {
-                    return super.mayPickup(p) && com.chigusa.jsnstorage.upgrade.Upgrades.canRemoveStack(inv, getSlotIndex());
+                    if (!super.mayPickup(p)) return false;
+                    // 手に容量アップを持っているなら「入れかえ」：入れかえたあとの倍率であふれなければOK（上位への入れかえ）
+                    ItemStack carried = StorageMenu.this.getCarried();
+                    if (!carried.isEmpty()) return com.chigusa.jsnstorage.upgrade.Upgrades.canReplaceStack(inv, getSlotIndex(), carried);
+                    return com.chigusa.jsnstorage.upgrade.Upgrades.canRemoveStack(inv, getSlotIndex());
                 }
             });
         invX = storageX + (cols * 18 - 162) / 2;

@@ -47,5 +47,23 @@ public final class Upgrades {
         return true;
     }
 
+    /** 容量アップを別のもの（replacement）と入れかえても、中身があふれないか（上位への入れかえならOK） */
+    public static boolean canReplaceStack(StorageInv inv, int slot, ItemStack replacement) {
+        ItemStack up = inv.upgrades.getStackInSlot(slot);
+        if (!(up.getItem() instanceof UpgradeItem u) || u.type != UpgradeType.STACK) return true;
+        int others = 0;
+        for (int i = 0; i < inv.upgrades.getSlots(); i++) {
+            if (i == slot) continue;
+            if (inv.upgrades.getStackInSlot(i).getItem() instanceof UpgradeItem o && o.type == UpgradeType.STACK) others += UpgradeType.stackFactor(o.rank);
+        }
+        if (replacement.getItem() instanceof UpgradeItem r && r.type == UpgradeType.STACK) others += UpgradeType.stackFactor(r.rank);
+        int mult = Math.max(1, others);
+        for (int i = 0; i < inv.getSlots(); i++) {
+            ItemStack s = inv.getStackInSlot(i);
+            if (!s.isEmpty() && s.getCount() > Math.min(64 * mult, s.getMaxStackSize() * mult)) return false;
+        }
+        return true;
+    }
+
     private Upgrades() {}
 }
