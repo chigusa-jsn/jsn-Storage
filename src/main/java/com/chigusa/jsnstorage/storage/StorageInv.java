@@ -135,7 +135,12 @@ public class StorageInv extends ItemStackHandler {
             CompoundTag it = new CompoundTag();
             it.putInt("Slot", i);
             it.putInt("Count", s.getCount());
-            it.put("Item", s.copyWithCount(1).save(reg));
+            try {
+                it.put("Item", s.copyWithCount(1).save(reg));
+            } catch (Exception ex) {   // 1つ保存できなくても、ストレージ全体が消えないように
+                com.mojang.logging.LogUtils.getLogger().error("ストレージのアイテムを保存できませんでした: {}", s, ex);
+                continue;
+            }
             list.add(it);
         }
         CompoundTag t = new CompoundTag();
